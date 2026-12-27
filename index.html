@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATABBO3 | تتبع — منصة تتبع الكفايات والتعلمات</title>
+<meta name="description" content="منصة ذكية لتتبع الكفايات والتعلمات بالمؤسسات التعليمية — تعمل دون إنترنت">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تتبع">
+<style>
+:root{
+  --navy:#0b2a4a; --navy2:#123a63; --green:#1d9e75; --green-d:#14795a;
+  --bg:#f2f6f4; --card:#ffffff; --ink:#16324a; --muted:#5b7285; --line:#dce6e1;
+  --c:#1d9e75; --ec:#e8a13a; --nc:#d64545; --radius:14px;
+  --shadow:0 2px 10px rgba(11,42,74,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+a{color:var(--navy2)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.layout{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:228px;flex:0 0 228px;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand .logo{font-size:24px;font-weight:800;letter-spacing:.5px}
+.brand .logo span{color:#3ddc97}
+.brand .slogan{font-size:12px;color:#bcd3e6;margin-top:2px}
+.nav{padding:10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.nav button{background:transparent;border:0;color:#dbe9f5;text-align:right;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:9px;align-items:center;width:100%}
+.nav button:hover{background:rgba(255,255,255,.10)}
+.nav button.active{background:var(--green);color:#fff;font-weight:700}
+.side-foot{margin-top:auto;padding:12px 16px;font-size:12px;color:#9db8cf;border-top:1px solid rgba(255,255,255,.14)}
+/* Main */
+.main{flex:1;min-width:0;padding:18px 20px 60px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.topbar h1{font-size:21px;margin:0;color:var(--navy)}
+.topbar .spacer{flex:1}
+.badge-off{background:#e6f5ee;color:var(--green-d);border:1px solid #bfe6d4;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:700}
+.btn{background:var(--navy);color:#fff;border:0;padding:9px 16px;border-radius:10px;font-size:14px;font-weight:700}
+.btn:hover{background:var(--navy2)}
+.btn.green{background:var(--green)} .btn.green:hover{background:var(--green-d)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.danger{background:#fff;color:var(--nc);border:1px solid #f0c9c9}
+.btn.small{padding:5px 10px;font-size:13px;border-radius:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:17px;color:var(--navy)}
+.card h3{margin:14px 0 8px;font-size:15px;color:var(--navy)}
+.grid{display:grid;gap:14px}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;text-align:center}
+.stat .num{font-size:30px;font-weight:800;color:var(--navy)}
+.stat .lbl{font-size:13px;color:var(--muted)}
+.stat.c .num{color:var(--c)} .stat.ec .num{color:var(--ec)} .stat.nc .num{color:var(--nc)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.filters>div{min-width:140px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.form-row>div{flex:1;min-width:140px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{background:#eef4f1;color:var(--navy);font-size:13px;white-space:nowrap}
+tr:hover td{background:#f7faf8}
+.table-wrap{overflow-x:auto}
+.bar{height:12px;background:#e8efec;border-radius:99px;overflow:hidden;display:flex;min-width:90px}
+.bar i{display:block;height:100%}
+.bar .bc{background:var(--c)} .bar .bec{background:var(--ec)} .bar .bnc{background:var(--nc)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700}
+.pill.C{background:#e0f4ec;color:var(--green-d)} .pill.EC{background:#fdf0dc;color:#9a6414} .pill.NC{background:#fbe3e3;color:#a52a2a}
+.pill.grey{background:#edf1f4;color:var(--muted)}
+/* Assessment grid */
+.cell-btn{width:52px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--muted)}
+.cell-btn.vC{background:var(--c);border-color:var(--c);color:#fff}
+.cell-btn.vEC{background:var(--ec);border-color:var(--ec);color:#fff}
+.cell-btn.vNC{background:var(--nc);border-color:var(--nc);color:#fff}
+.cell-btn:hover{transform:scale(1.06)}
+td.cell{text-align:center} th.cell{text-align:center;max-width:130px;white-space:normal}
+.note-dot{font-size:11px;color:var(--muted);display:block}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;box-shadow:0 6px 22px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+[dir="rtl"] .toast{transform:translateX(-50%)}
+.toast.show{opacity:1}
+.muted{color:var(--muted);font-size:13px}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mt{margin-top:12px} .mb{margin-bottom:12px}
+textarea{width:100%;min-height:84px;resize:vertical}
+.menu-btn{display:none}
+@media (max-width:820px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;flex:none;height:auto;position:static}
+  .brand{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .brand .slogan{display:none}
+  .menu-btn{display:inline-block;margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:9px;padding:7px 13px;font-size:15px}
+  .nav{display:none;padding:8px}
+  .nav.open{display:flex}
+  .side-foot{display:none}
+  .main{padding:14px 12px 50px}
+  .cell-btn{width:46px;height:36px}
+}
+@media print{
+  .sidebar,.topbar .btn,.no-print,.toast{display:none!important}
+  body{background:#fff}
+  .main{padding:0}
+  .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div>
+        <div class="logo">TATABBO<span>3</span> | تتبع</div>
+        <div class="slogan">منصة ذكية لتتبع الكفايات والتعلمات بالمؤسسات التعليمية</div>
+      </div>
+      <button class="menu-btn" onclick="document.getElementById('nav').classList.toggle('open')">☰ القائمة</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">تعمل دون إنترنت بعد التثبيت.<br>بياناتك محفوظة في هذا الجهاز فقط.<br>إعداد: الأستاذ علي جعفري</div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h1 id="page-title">لوحة القيادة</h1>
+      <span class="badge-off">● وضع دون إنترنت — حفظ تلقائي</span>
+      <span class="spacer"></span>
+      <button class="btn green" id="install-btn" style="display:none" onclick="App.install()">⬇ تثبيت التطبيق</button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ TATABBO3 | تتبع — نسخة دون إنترنت ============ */
+const LEVELS = ["المستوى الأول","المستوى الثاني","المستوى الثالث","المستوى الرابع","المستوى الخامس","المستوى السادس"];
+const DEFAULT_SUBJECTS = ["اللغة العربية","اللغة الفرنسية","الرياضيات","النشاط العلمي","مواد أخرى"];
+const DEFAULT_PHASES = ["التقويم التشخيصي","إرساء التعلمات","تعزيز التعلمات","تعميق التعلمات","تثبيت التعلمات","التقويم الإجمالي"];
+const STORE_KEY = "tatabbo3-pwa-v1";
+
+function uid(p){ return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function pct(n,d){ return d? Math.round(n/d*100) : 0; }
+
+function freshState(){
+  return {
+    version:1,
+    teachers:[], classes:[], students:[],
+    subjects:DEFAULT_SUBJECTS.map(function(n){return {id:uid("sub"),name:n,archived:false};}),
+    phases:DEFAULT_PHASES.map(function(n,i){return {id:"phase-"+(i+1),name:n,open:true};}),
+    competencies:[], assessments:{}, diagnostics:[], supportPlans:{},
+    settings:{supportThreshold:2, diagScale:20}
+  };
+}
+let S;
+try{
+  const raw = localStorage.getItem(STORE_KEY);
+  S = raw ? JSON.parse(raw) : freshState();
+  if(!S || S.version!==1) S = freshState();
+}catch(e){ S = freshState(); }
+
+function save(showToast){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){ alert("تعذّر الحفظ: مساحة التخزين ممتلئة. صدّر نسخة احتياطية JSON من الإعدادات."); }
+  if(showToast) toast("حُفظ ✓");
+}
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},1600);
+}
+/* lookups */
+function teacherName(id){ const t=S.teachers.find(function(x){return x.id===id;}); return t?t.name:"—"; }
+function classOf(id){ return S.classes.find(function(x){return x.id===id;}); }
+function subjectName(id){ const s=S.subjects.find(function(x){return x.id===id;}); return s?s.name:"—"; }
+function phaseName(id){ const p=S.phases.find(function(x){return x.id===id;}); return p?p.name:"—"; }
+function studentOf(id){ return S.students.find(function(x){return x.id===id;}); }
+function compOf(id){ return S.competencies.find(function(x){return x.id===id;}); }
+function studentsInClass(cid){ return S.students.filter(function(s){return s.classId===cid;}); }
+function assessKey(sid,cid){ return sid+"|"+cid; }
+function getAssess(sid,cid){ return S.assessments[assessKey(sid,cid)]; }
+
+/* filtered assessment stats: f = {level,classId,subjectId,phaseId} (empty = all) */
+function statsFor(f){
+  let C=0,EC=0,NC=0;
+  Object.keys(S.assessments).forEach(function(k){
+    const a=S.assessments[k]; if(!a.value) return;
+    const st=studentOf(a.studentId), cp=compOf(a.compId);
+    if(!st||!cp) return;
+    if(f.level!=null && f.level!=="" && cp.level!==+f.level) return;
+    if(f.classId && st.classId!==f.classId) return;
+    if(f.subjectId && cp.subjectId!==f.subjectId) return;
+    if(f.phaseId && cp.phaseId!==f.phaseId) return;
+    if(a.value==="C")C++; else if(a.value==="EC")EC++; else if(a.value==="NC")NC++;
+  });
+  return {C:C,EC:EC,NC:NC,total:C+EC+NC};
+}
+function barHTML(st){
+  if(!st.total) return '<span class="muted">لا تقييمات بعد</span>';
+  return '<div class="bar"><i class="bc" style="width:'+pct(st.C,st.total)+'%"></i><i class="bec" style="width:'+pct(st.EC,st.total)+'%"></i><i class="bnc" style="width:'+pct(st.NC,st.total)+'%"></i></div>';
+}
+function download(filename, content, type){
+  const blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},300);
+}
+function csvCell(v){ v=String(v==null?"":v); return /[",\n;]/.test(v)? '"'+v.replace(/"/g,'""')+'"' : v; }
+function toCSV(rows){ return "\ufeff"+rows.map(function(r){return r.map(csvCell).join(";");}).join("\r\n"); }
+
+/* ============ التنقّل ============ */
+const SECTIONS=[
+  ["dashboard","📊","لوحة القيادة"],["classes","🏫","الأقسام والأساتذة"],
+  ["students","🧒","المتعلمون"],["competencies","🎯","بنك الكفايات"],
+  ["assess","✅","شبكة التقييم"],["diagnostic","📈","الرائز القبلي/البعدي"],
+  ["reports","📋","التقارير"],["support","🤝","الدعم التربوي"],
+  ["settings","⚙️","الإعدادات والنسخ الاحتياطي"]
+];
+let ui={section:"dashboard",
+  dash:{level:"",classId:"",subjectId:"",phaseId:""},
+  assess:{classId:"",subjectId:"",phaseId:""},
+  comp:{level:0,subjectId:"",phaseId:""},
+  diag:{classId:"",subjectId:""},
+  report:{classId:"",subjectId:"",phaseId:""},
+  studentSearch:"", profileId:"", editStudent:"", editClass:"", editTeacher:""};
+function go(sec){ ui.section=sec; document.getElementById("nav").classList.remove("open"); render(); window.scrollTo(0,0); }
+function renderNav(){
+  document.getElementById("nav").innerHTML=SECTIONS.map(function(s){
+    return '<button class="'+(ui.section===s[0]?"active":"")+'" onclick="go(\''+s[0]+'\')">'+s[1]+" "+s[2]+"</button>";
+  }).join("");
+  const cur=SECTIONS.find(function(s){return s[0]===ui.section;});
+  document.getElementById("page-title").textContent=cur?cur[2]:"";
+}
+function options(list,sel,allLabel){
+  let h=allLabel?'<option value="">'+allLabel+"</option>":"";
+  h+=list.map(function(o){return '<option value="'+esc(o.v)+'"'+(String(o.v)===String(sel)?" selected":"")+">"+esc(o.t)+"</option>";}).join("");
+  return h;
+}
+function levelOpts(sel,all){ return options(LEVELS.map(function(n,i){return {v:i,t:n};}),sel,all); }
+function classOpts(sel,all){ return options(S.classes.map(function(c){return {v:c.id,t:c.name+" ("+LEVELS[c.level]+")"};}),sel,all); }
+function subjectOpts(sel,all,includeArchived){
+  return options(S.subjects.filter(function(s){return includeArchived||!s.archived;}).map(function(s){return {v:s.id,t:s.name+(s.archived?" (مؤرشفة)":"")};}),sel,all);
+}
+function phaseOpts(sel,all){ return options(S.phases.map(function(p,i){return {v:p.id,t:"المرحلة "+(i+1)+": "+p.name+(p.open?"":" 🔒")};}),sel,all); }
+function teacherOpts(sel,all){ return options(S.teachers.map(function(t){return {v:t.id,t:t.name};}),sel,all); }
+
+/* ============ لوحة القيادة ============ */
+function viewDashboard(){
+  const f=ui.dash, st=statsFor(f);
+  const bySubject=S.subjects.filter(function(s){return !s.archived;}).map(function(s){
+    const x=statsFor({level:f.level,classId:f.classId,subjectId:s.id,phaseId:f.phaseId});
+    return "<tr><td>"+esc(s.name)+"</td><td>"+x.total+"</td><td>"+barHTML(x)+"</td><td>"+pct(x.C,x.total)+"% C</td></tr>";
+  }).join("");
+  const byPhase=S.phases.map(function(p,i){
+    const x=statsFor({level:f.level,classId:f.classId,subjectId:f.subjectId,phaseId:p.id});
+    return "<tr><td>المرحلة "+(i+1)+": "+esc(p.name)+"</td><td>"+x.total+"</td><td>"+barHTML(x)+"</td><td>"+pct(x.C,x.total)+"% C</td></tr>";
+  }).join("");
+  const byLevel=LEVELS.map(function(n,i){
+    const x=statsFor({level:i,classId:"",subjectId:f.subjectId,phaseId:f.phaseId});
+    return "<tr><td>"+n+"</td><td>"+x.total+"</td><td>"+barHTML(x)+"</td><td>"+pct(x.C,x.total)+"% C</td></tr>";
+  }).join("");
+  return `
+  <div class="grid stats">
+    <div class="stat"><div class="num">${S.students.length}</div><div class="lbl">متعلم(ة)</div></div>
+    <div class="stat"><div class="num">${S.classes.length}</div><div class="lbl">قسم</div></div>
+    <div class="stat"><div class="num">${S.teachers.length}</div><div class="lbl">أستاذ(ة)</div></div>
+    <div class="stat"><div class="num">${S.competencies.filter(c=>!c.archived).length}</div><div class="lbl">كفاية مسجلة</div></div>
+    <div class="stat c"><div class="num">${pct(st.C,st.total)}%</div><div class="lbl">متحكم C (${st.C})</div></div>
+    <div class="stat ec"><div class="num">${pct(st.EC,st.total)}%</div><div class="lbl">في طور التحكم EC (${st.EC})</div></div>
+    <div class="stat nc"><div class="num">${pct(st.NC,st.total)}%</div><div class="lbl">غير متحكم NC (${st.NC})</div></div>
+  </div>
+  <div class="card mt"><h2>تصفية الإحصائيات</h2>
+    <div class="filters">
+      <div><label>المستوى</label><select onchange="ui.dash.level=this.value;render()">${levelOpts(f.level,"كل المستويات")}</select></div>
+      <div><label>القسم</label><select onchange="ui.dash.classId=this.value;render()">${classOpts(f.classId,"كل الأقسام")}</select></div>
+      <div><label>المادة</label><select onchange="ui.dash.subjectId=this.value;render()">${subjectOpts(f.subjectId,"كل المواد",true)}</select></div>
+      <div><label>المرحلة</label><select onchange="ui.dash.phaseId=this.value;render()">${phaseOpts(f.phaseId,"كل المراحل")}</select></div>
+    </div>
+    <div class="mt">${barHTML(st)}<div class="muted mt">مجموع التقييمات المسجلة وفق التصفية: ${st.total} — غير المقيَّم لا يُحسب NC.</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h2>حسب المادة</h2><div class="table-wrap"><table><tr><th>المادة</th><th>تقييمات</th><th>التوزيع</th><th>التحكم</th></tr>${bySubject}</table></div></div>
+    <div class="card"><h2>حسب المرحلة</h2><div class="table-wrap"><table><tr><th>المرحلة</th><th>تقييمات</th><th>التوزيع</th><th>التحكم</th></tr>${byPhase}</table></div></div>
+  </div>
+  <div class="card"><h2>حسب المستوى</h2><div class="table-wrap"><table><tr><th>المستوى</th><th>تقييمات</th><th>التوزيع</th><th>التحكم</th></tr>${byLevel}</table></div></div>
+  ${S.students.length===0?'<div class="card"><h2>البداية</h2><p>التطبيق فارغ من البيانات. ابدأ من <b>الأقسام والأساتذة</b>، ثم أضف المتعلمين، ثم الكفايات، ثم شبكة التقييم. أو جرّب زر «بيانات تجريبية» في الإعدادات لاكتشاف التطبيق ثم امسحها.</p></div>':""}`;
+}
+
+/* ============ الأقسام والأساتذة ============ */
+function viewClasses(){
+  const ec=S.classes.find(c=>c.id===ui.editClass);
+  const et=S.teachers.find(t=>t.id===ui.editTeacher);
+  const classRows=S.classes.slice().sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,"ar")).map(function(c){
+    return `<tr><td><b>${esc(c.name)}</b></td><td>${LEVELS[c.level]}</td><td>${esc(teacherName(c.teacherId))}</td>
+    <td>${studentsInClass(c.id).length}</td>
+    <td class="flex"><button class="btn small ghost" onclick="ui.editClass='${c.id}';render()">تعديل</button>
+    <button class="btn small danger" onclick="App.delClass('${c.id}')">حذف</button></td></tr>`;
+  }).join("");
+  const teacherRows=S.teachers.map(function(t){
+    const n=S.classes.filter(c=>c.teacherId===t.id).length;
+    return `<tr><td><b>${esc(t.name)}</b></td><td>${n} قسم</td>
+    <td class="flex"><button class="btn small ghost" onclick="ui.editTeacher='${t.id}';render()">تعديل</button>
+    <button class="btn small danger" onclick="App.delTeacher('${t.id}')">حذف</button></td></tr>`;
+  }).join("");
+  return `
+  <div class="grid two">
+    <div class="card"><h2>${ec?"تعديل قسم":"إضافة قسم"}</h2>
+      <div class="form-row">
+        <div><label>اسم القسم</label><input id="cl-name" value="${ec?esc(ec.name):""}" placeholder="مثال: الرابع 1"></div>
+        <div><label>المستوى</label><select id="cl-level">${levelOpts(ec?ec.level:0)}</select></div>
+        <div><label>الأستاذ المسؤول</label><select id="cl-teacher">${teacherOpts(ec?ec.teacherId:"","— بدون —")}</select></div>
+      </div>
+      <div class="flex mt"><button class="btn green" onclick="App.saveClass()">${ec?"حفظ التعديل":"إضافة القسم"}</button>
+      ${ec?'<button class="btn ghost" onclick="ui.editClass=\'\';render()">إلغاء</button>':""}</div>
+    </div>
+    <div class="card"><h2>${et?"تعديل أستاذ":"إضافة أستاذ"}</h2>
+      <div class="form-row"><div><label>الاسم الكامل</label><input id="te-name" value="${et?esc(et.name):""}" placeholder="اسم الأستاذ(ة)"></div></div>
+      <div class="flex mt"><button class="btn green" onclick="App.saveTeacher()">${et?"حفظ التعديل":"إضافة الأستاذ"}</button>
+      ${et?'<button class="btn ghost" onclick="ui.editTeacher=\'\';render()">إلغاء</button>':""}</div>
+    </div>
+  </div>
+  <div class="card"><h2>الأقسام (${S.classes.length})</h2>
+    ${S.classes.length?'<div class="table-wrap"><table><tr><th>القسم</th><th>المستوى</th><th>الأستاذ</th><th>المتعلمون</th><th></th></tr>'+classRows+"</table></div>":'<div class="empty">لا أقسام بعد. أضف أول قسم أعلاه.</div>'}
+  </div>
+  <div class="card"><h2>الأساتذة (${S.teachers.length})</h2>
+    ${S.teachers.length?'<div class="table-wrap"><table><tr><th>الاسم</th><th>الأقسام المسندة</th><th></th></tr>'+teacherRows+"</table></div>":'<div class="empty">لا أساتذة بعد.</div>'}
+  </div>`;
+}
+
+/* ============ المتعلمون ============ */
+function viewStudents(){
+  if(ui.profileId) return viewProfile(ui.profileId);
+  const es=S.students.find(s=>s.id===ui.editStudent);
+  const q=ui.studentSearch.trim();
+  const list=S.students.filter(function(s){
+    if(!q) return true;
+    const c=classOf(s.classId);
+    return s.name.includes(q)||s.id.includes(q)||(c&&c.name.includes(q));
+  }).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const rows=list.map(function(s){
+    const c=classOf(s.classId);
+    return `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.id)}</div></td>
+    <td>${c?esc(c.name):"—"}<div class="muted">${c?LEVELS[c.level]:""}</div></td>
+    <td>${esc(s.gender||"—")}</td>
+    <td><select onchange="App.transfer('${s.id}',this.value)" title="نقل إلى قسم آخر">${classOpts(s.classId)}</select></td>
+    <td class="flex">
+      <button class="btn small" onclick="ui.profileId='${s.id}';render()">الملف</button>
+      <button class="btn small ghost" onclick="ui.editStudent='${s.id}';render()">تعديل</button>
+      <button class="btn small danger" onclick="App.delStudent('${s.id}')">حذف</button>
+    </td></tr>`;
+  }).join("");
+  return `
+  <div class="card"><h2>${es?"تعديل متعلم":"إضافة متعلم"}</h2>
+    <div class="form-row">
+      <div><label>الاسم الكامل</label><input id="st-name" value="${es?esc(es.name):""}" placeholder="الاسم والنسب"></div>
+      <div><label>القسم</label><select id="st-class">${classOpts(es?es.classId:"")}</select></div>
+      <div><label>الجنس (اختياري)</label><select id="st-gender">${options([{v:"",t:"—"},{v:"ذكر",t:"ذكر"},{v:"أنثى",t:"أنثى"}],es?es.gender:"")}</select></div>
+      <div><label>تاريخ التسجيل (اختياري)</label><input id="st-date" type="date" value="${es?esc(es.regDate||""):""}"></div>
+    </div>
+    <div class="flex mt"><button class="btn green" onclick="App.saveStudent()">${es?"حفظ التعديل":"إضافة المتعلم"}</button>
+    ${es?'<button class="btn ghost" onclick="ui.editStudent=\'\';render()">إلغاء</button>':""}
+    ${S.classes.length===0?'<span class="muted">أنشئ قسماً أولاً من «الأقسام والأساتذة».</span>':""}</div>
+  </div>
+  <div class="card"><h2>استيراد / تصدير</h2>
+    <p class="muted">الاستيراد من ملف CSV: كل سطر «الاسم;القسم» أو «الاسم,القسم» (اسم القسم كما هو مسجل في التطبيق). يمكنك تجهيزه في Excel ثم حفظه بصيغة CSV.</p>
+    <div class="flex">
+      <label class="btn ghost" style="margin:0">📥 استيراد CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="App.importStudents(this)"></label>
+      <button class="btn ghost" onclick="App.exportStudents()">📤 تصدير لوائح المتعلمين CSV</button>
+    </div>
+  </div>
+  <div class="card"><h2>المتعلمون (${list.length}${q?" من "+S.students.length:""})</h2>
+    <div class="mb"><input placeholder="🔎 بحث بالاسم أو الرقم أو القسم…" value="${esc(q)}" oninput="ui.studentSearch=this.value;render();var i=document.querySelector('[data-search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)" data-search style="width:100%"></div>
+    ${list.length?'<div class="table-wrap"><table><tr><th>الاسم</th><th>القسم</th><th>الجنس</th><th>نقل إلى</th><th></th></tr>'+rows+"</table></div>":'<div class="empty">لا متعلمين مطابقين.</div>'}
+  </div>`;
+}
+function viewProfile(sid){
+  const s=studentOf(sid); if(!s){ ui.profileId=""; return viewStudents(); }
+  const c=classOf(s.classId);
+  const mine=Object.keys(S.assessments).map(k=>S.assessments[k]).filter(a=>a.studentId===sid&&a.value);
+  const cnt={C:0,EC:0,NC:0}; mine.forEach(a=>cnt[a.value]++);
+  const phaseRows=S.phases.map(function(p,i){
+    const items=mine.filter(a=>{const cp=compOf(a.compId);return cp&&cp.phaseId===p.id;});
+    const cc={C:0,EC:0,NC:0}; items.forEach(a=>cc[a.value]++);
+    const det=items.map(function(a){const cp=compOf(a.compId);
+      return '<span class="pill '+a.value+'">'+a.value+"</span> "+esc(cp?cp.title:"")+" <span class='muted'>("+esc(cp?subjectName(cp.subjectId):"")+")</span>"+(a.note?" — "+esc(a.note):"");
+    }).join("<br>");
+    return `<tr><td>المرحلة ${i+1}: ${esc(p.name)}</td><td>${cc.C} C · ${cc.EC} EC · ${cc.NC} NC</td><td>${barHTML({C:cc.C,EC:cc.EC,NC:cc.NC,total:items.length})}</td><td>${det||'<span class="muted">—</span>'}</td></tr>`;
+  }).join("");
+  const support=mine.filter(a=>a.value!=="C").map(function(a){const cp=compOf(a.compId);
+    return '<li><span class="pill '+a.value+'">'+a.value+"</span> "+esc(cp?cp.title:"")+" <span class='muted'>("+esc(cp?subjectName(cp.subjectId):"")+" — "+esc(cp?phaseName(cp.phaseId):"")+")</span></li>";
+  }).join("");
+  const diags=S.diagnostics.filter(d=>d.studentId===sid).map(function(d){
+    const diff=(d.pre!=null&&d.post!=null)?(d.post-d.pre):null;
+    return `<tr><td>${esc(subjectName(d.subjectId))}</td><td>${d.pre==null?"—":d.pre} / ${d.scale}</td><td>${d.post==null?"—":d.post} / ${d.scale}</td><td>${diff==null?"—":(diff>0?"+":"")+diff}</td><td>${esc(d.note||"")}</td></tr>`;
+  }).join("");
+  return `
+  <div class="flex mb no-print"><button class="btn ghost" onclick="ui.profileId='';render()">← رجوع للمتعلمين</button>
+  <button class="btn" onclick="window.print()">🖨 طباعة / حفظ PDF</button></div>
+  <div class="card"><h2>الملف التربوي الفردي — ${esc(s.name)}</h2>
+    <p class="muted">الرقم التعريفي: ${esc(s.id)} · القسم: ${c?esc(c.name):"—"} (${c?LEVELS[c.level]:""}) · الأستاذ: ${c?esc(teacherName(c.teacherId)):"—"}${s.gender?" · الجنس: "+esc(s.gender):""}${s.regDate?" · التسجيل: "+esc(s.regDate):""}</p>
+    <div class="grid stats">
+      <div class="stat c"><div class="num">${cnt.C}</div><div class="lbl">متحكم C</div></div>
+      <div class="stat ec"><div class="num">${cnt.EC}</div><div class="lbl">في طور التحكم EC</div></div>
+      <div class="stat nc"><div class="num">${cnt.NC}</div><div class="lbl">غير متحكم NC</div></div>
+      <div class="stat"><div class="num">${pct(cnt.C,mine.length)}%</div><div class="lbl">نسبة التحكم العامة</div></div>
+    </div>
+  </div>
+  <div class="card"><h2>التطور عبر المراحل الست</h2>
+    <div class="table-wrap"><table><tr><th>المرحلة</th><th>العدد</th><th>التوزيع</th><th>التفاصيل</th></tr>${phaseRows}</table></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h2>كفايات تحتاج إلى دعم</h2>${support?"<ul>"+support+"</ul>":'<div class="empty">لا كفايات متعثرة مسجلة 🎉</div>'}
+      <h3>خطة الدعم</h3><textarea id="plan-${s.id}" placeholder="خطة الدعم وملاحظات التقدم…">${esc(S.supportPlans[s.id]||"")}</textarea>
+      <button class="btn green small mt no-print" onclick="App.savePlan('${s.id}')">حفظ الخطة</button></div>
+    <div class="card"><h2>الرائز القبلي / البعدي</h2>
+      ${diags?'<div class="table-wrap"><table><tr><th>المادة</th><th>قبلي</th><th>بعدي</th><th>الفرق</th><th>ملاحظة</th></tr>'+diags+"</table></div>":'<div class="empty">لا نتائج رائز بعد.</div>'}
+    </div>
+  </div>`;
+}
+
+/* ============ بنك الكفايات ============ */
+function compsFiltered(level,subjectId,phaseId,includeArchived){
+  return S.competencies.filter(function(c){
+    return c.level===+level && (!subjectId||c.subjectId===subjectId) && (!phaseId||c.phaseId===phaseId) && (includeArchived||!c.archived);
+  }).sort((a,b)=>(a.order||0)-(b.order||0));
+}
+function viewCompetencies(){
+  const f=ui.comp;
+  if(!f.subjectId && S.subjects.length) f.subjectId=(S.subjects.find(s=>!s.archived)||S.subjects[0]).id;
+  if(!f.phaseId) f.phaseId=S.phases[0].id;
+  const list=compsFiltered(f.level,f.subjectId,f.phaseId,true);
+  const rows=list.map(function(c,i){
+    const used=Object.keys(S.assessments).some(k=>S.assessments[k].compId===c.id&&S.assessments[k].value);
+    return `<tr style="${c.archived?"opacity:.55":""}"><td>${i+1}</td><td><b>${esc(c.title)}</b>${c.domain?'<div class="muted">'+esc(c.domain)+"</div>":""}${c.desc?'<div class="muted">'+esc(c.desc)+"</div>":""}</td>
+    <td>${c.archived?'<span class="pill grey">مؤرشفة</span>':used?'<span class="pill C">مستعملة</span>':'<span class="pill grey">جديدة</span>'}</td>
+    <td class="flex">
+      <button class="btn small ghost" onclick="App.copyComp('${c.id}')">نسخ…</button>
+      <button class="btn small ghost" onclick="App.editComp('${c.id}')">تعديل</button>
+      <button class="btn small ${c.archived?"ghost":"danger"}" onclick="App.archiveComp('${c.id}')">${c.archived?"إلغاء الأرشفة":"أرشفة"}</button>
+    </td></tr>`;
+  }).join("");
+  return `
+  <div class="card"><h2>تصنيف الكفايات</h2>
+    <div class="filters">
+      <div><label>المستوى</label><select onchange="ui.comp.level=+this.value;render()">${levelOpts(f.level)}</select></div>
+      <div><label>المادة</label><select onchange="ui.comp.subjectId=this.value;render()">${subjectOpts(f.subjectId)}</select></div>
+      <div><label>المرحلة</label><select onchange="ui.comp.phaseId=this.value;render()">${phaseOpts(f.phaseId)}</select></div>
+    </div>
+    <p class="muted mt">الكفايات حرة: أنت من يضيفها. كفايات كل مستوى ومادة ومرحلة مستقلة عن غيرها.</p>
+  </div>
+  <div class="grid two">
+    <div class="card"><h2>إضافة كفاية</h2>
+      <div class="form-row"><div style="flex:2"><label>عنوان الكفاية</label><input id="cp-title" placeholder="مثال: يجمع عددين من رقمين مع الاحتفاظ"></div>
+      <div><label>المجال/المحور (اختياري)</label><input id="cp-domain" placeholder="مثال: الأعداد والحساب"></div></div>
+      <div class="mt"><label>وصف (اختياري)</label><input id="cp-desc" style="width:100%"></div>
+      <button class="btn green mt" onclick="App.addComp()">إضافة الكفاية</button>
+    </div>
+    <div class="card"><h2>إضافة جماعية باللصق</h2>
+      <label>كفاية في كل سطر — ستُضاف إلى التصنيف المختار أعلاه</label>
+      <textarea id="cp-bulk" placeholder="الكفاية الأولى&#10;الكفاية الثانية&#10;الكفاية الثالثة"></textarea>
+      <button class="btn green mt" onclick="App.addBulkComps()">إضافة كل الأسطر</button>
+    </div>
+  </div>
+  <div class="card"><h2>كفايات ${LEVELS[f.level]} — ${esc(subjectName(f.subjectId))} — ${esc(phaseName(f.phaseId))} (${list.filter(c=>!c.archived).length})</h2>
+    ${list.length?'<div class="table-wrap"><table><tr><th>#</th><th>الكفاية</th><th>الحالة</th><th></th></tr>'+rows+"</table></div>":'<div class="empty">لا كفايات في هذا التصنيف بعد.</div>'}
+  </div>`;
+}
+
+/* ============ شبكة التقييم ============ */
+function viewAssess(){
+  const f=ui.assess;
+  if(!f.classId && S.classes.length) f.classId=S.classes[0].id;
+  if(!f.subjectId && S.subjects.length) f.subjectId=(S.subjects.find(s=>!s.archived)||S.subjects[0]).id;
+  if(!f.phaseId) f.phaseId=S.phases[1].id;
+  const cls=classOf(f.classId), phase=S.phases.find(p=>p.id===f.phaseId);
+  let body="";
+  if(!cls){ body='<div class="empty">أنشئ قسماً وأضف متعلمين أولاً.</div>'; }
+  else{
+    const comps=compsFiltered(cls.level,f.subjectId,f.phaseId,false);
+    const studs=studentsInClass(cls.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+    if(!comps.length) body='<div class="empty">لا كفايات مسجلة لـ'+LEVELS[cls.level]+" — "+esc(subjectName(f.subjectId))+" — "+esc(phaseName(f.phaseId))+'. أضفها من بنك الكفايات.</div>';
+    else if(!studs.length) body='<div class="empty">لا متعلمين في هذا القسم بعد.</div>';
+    else{
+      let filled=0; const total=studs.length*comps.length;
+      const head=comps.map(function(c){
+        return `<th class="cell">${esc(c.title)}
+          <div class="flex" style="justify-content:center;margin-top:5px">
+            <select id="fill-${c.id}" style="padding:2px 4px;font-size:12px"><option value="C">C</option><option value="EC">EC</option><option value="NC">NC</option><option value="">مسح</option></select>
+            <button class="btn small ghost" onclick="App.fillColumn('${c.id}')" title="تعميم على كل المتعلمين">تعميم</button>
+          </div></th>`;
+      }).join("");
+      const rows=studs.map(function(s){
+        const cells=comps.map(function(c){
+          const a=getAssess(s.id,c.id); const v=a?a.value:""; if(v)filled++;
+          return `<td class="cell"><button class="cell-btn ${v?"v"+v:""}" onclick="App.cycle('${s.id}','${c.id}')" title="انقر للتدوير: فارغ ← C ← EC ← NC">${v||"·"}</button>
+          <span class="note-dot"><a href="#" onclick="App.note('${s.id}','${c.id}');return false">${a&&a.note?"📝 ملاحظة":"+ ملاحظة"}</a></span></td>`;
+        }).join("");
+        return `<tr><td><b>${esc(s.name)}</b></td>${cells}</tr>`;
+      }).join("");
+      body=`<div class="flex mb"><b>اكتمال التقييم: ${pct(filled,total)}%</b><span class="muted">(${filled} من ${total} خلية — الخلية الفارغة تعني «غير مقيَّم» وليست NC)</span>
+        <span style="flex:1"></span><span class="pill C">C متحكم</span><span class="pill EC">EC في طور التحكم</span><span class="pill NC">NC غير متحكم</span></div>
+        <div class="table-wrap"><table><tr><th>المتعلم</th>${head}</tr>${rows}</table></div>
+        <p class="muted mt">انقر الخلية للتدوير بين القيم. الحفظ تلقائي وفوري في هذا الجهاز.</p>`;
+    }
+  }
+  return `
+  <div class="card"><h2>اختيار شبكة التقييم</h2>
+    <div class="filters">
+      <div><label>القسم</label><select onchange="ui.assess.classId=this.value;render()">${classOpts(f.classId)}</select></div>
+      <div><label>المادة</label><select onchange="ui.assess.subjectId=this.value;render()">${subjectOpts(f.subjectId)}</select></div>
+      <div><label>المرحلة</label><select onchange="ui.assess.phaseId=this.value;render()">${phaseOpts(f.phaseId)}</select></div>
+    </div>
+    ${phase&&!phase.open?'<p class="mt"><span class="pill NC">هذه المرحلة مغلقة</span> <span class="muted">يمكنك الاطلاع، والتعديل متاح لكن انتبه: الأفضل فتحها من الإعدادات إن كنت ما زلت تقيّم فيها.</span></p>':""}
+  </div>
+  <div class="card">${body}</div>`;
+}
+
+/* ============ الرائز ============ */
+function diagOf(sid,subjectId){ return S.diagnostics.find(d=>d.studentId===sid&&d.subjectId===subjectId); }
+function viewDiagnostic(){
+  const f=ui.diag;
+  if(!f.classId && S.classes.length) f.classId=S.classes[0].id;
+  if(!f.subjectId && S.subjects.length) f.subjectId=(S.subjects.find(s=>!s.archived)||S.subjects[0]).id;
+  const cls=classOf(f.classId); let body="";
+  if(!cls) body='<div class="empty">أنشئ قسماً وأضف متعلمين أولاً.</div>';
+  else{
+    const studs=studentsInClass(cls.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+    let sumPre=0,sumPost=0,nPre=0,nPost=0;
+    const rows=studs.map(function(s){
+      const d=diagOf(s.id,f.subjectId)||{pre:null,post:null,scale:S.settings.diagScale,note:""};
+      if(d.pre!=null){sumPre+=d.pre;nPre++;} if(d.post!=null){sumPost+=d.post;nPost++;}
+      const diff=(d.pre!=null&&d.post!=null)?Math.round((d.post-d.pre)*100)/100:null;
+      const imp=(diff!=null&&d.pre>0)?Math.round(diff/d.pre*100):null;
+      return `<tr><td><b>${esc(s.name)}</b></td>
+      <td><input type="number" step="0.25" min="0" max="${d.scale}" value="${d.pre==null?"":d.pre}" style="width:84px" onchange="App.setDiag('${s.id}','pre',this.value)"></td>
+      <td><input type="number" step="0.25" min="0" max="${d.scale}" value="${d.post==null?"":d.post}" style="width:84px" onchange="App.setDiag('${s.id}','post',this.value)"></td>
+      <td>${diff==null?"—":'<b style="color:'+(diff>=0?"var(--green-d)":"var(--nc)")+'">'+(diff>0?"+":"")+diff+"</b>"}</td>
+      <td>${imp==null?"—":(imp>0?"+":"")+imp+"%"}</td>
+      <td><input value="${esc(d.note||"")}" placeholder="ملاحظة…" style="width:150px" onchange="App.setDiag('${s.id}','note',this.value)"></td></tr>`;
+    }).join("");
+    body=studs.length?`<div class="table-wrap"><table><tr><th>المتعلم</th><th>الرائز القبلي</th><th>الرائز البعدي</th><th>الفرق</th><th>نسبة التحسن</th><th>ملاحظة الأستاذ</th></tr>${rows}</table></div>
+    <p class="muted mt">متوسط القسم — قبلي: ${nPre?(sumPre/nPre).toFixed(2):"—"} · بعدي: ${nPost?(sumPost/nPost).toFixed(2):"—"} (السلم: ${S.settings.diagScale}). نقط الرائز مستقلة عن تقييم الكفايات C/EC/NC.</p>`
+    :'<div class="empty">لا متعلمين في هذا القسم بعد.</div>';
+  }
+  return `
+  <div class="card"><h2>الرائز القبلي / البعدي</h2>
+    <div class="filters">
+      <div><label>القسم</label><select onchange="ui.diag.classId=this.value;render()">${classOpts(f.classId)}</select></div>
+      <div><label>المادة</label><select onchange="ui.diag.subjectId=this.value;render()">${subjectOpts(f.subjectId)}</select></div>
+      <div><label>سلم الرائز (النقطة القصوى)</label><input type="number" min="1" value="${S.settings.diagScale}" style="width:100px" onchange="S.settings.diagScale=Math.max(1,+this.value||20);save(true);render()"></div>
+    </div>
+  </div>
+  <div class="card">${body}</div>`;
+}
+
+/* ============ التقارير ============ */
+function reportRows(){
+  const f=ui.report, cls=classOf(f.classId); if(!cls) return [];
+  const comps=compsFiltered(cls.level,f.subjectId,f.phaseId,false);
+  const studs=studentsInClass(cls.id);
+  return comps.map(function(c){
+    let C=0,EC=0,NC=0;
+    studs.forEach(function(s){const a=getAssess(s.id,c.id); if(a&&a.value){if(a.value==="C")C++;else if(a.value==="EC")EC++;else NC++;}});
+    const tot=C+EC+NC;
+    return {comp:c,C:C,EC:EC,NC:NC,total:tot,unassessed:studs.length-tot,
+      pC:pct(C,tot),pEC:pct(EC,tot),pNC:pct(NC,tot)};
+  }).sort((a,b)=>b.pNC-a.pNC||b.pEC-a.pEC);
+}
+function viewReports(){
+  const f=ui.report;
+  if(!f.classId && S.classes.length) f.classId=S.classes[0].id;
+  if(!f.subjectId && S.subjects.length) f.subjectId=(S.subjects.find(s=>!s.archived)||S.subjects[0]).id;
+  if(!f.phaseId) f.phaseId=S.phases[1].id;
+  const cls=classOf(f.classId), rows=reportRows();
+  const st=statsFor({classId:f.classId,subjectId:f.subjectId,phaseId:f.phaseId});
+  const trs=rows.map(function(r,i){
+    return `<tr><td>${i+1}</td><td><b>${esc(r.comp.title)}</b></td><td>${r.C}</td><td>${r.EC}</td><td>${r.NC}</td><td>${r.unassessed}</td>
+    <td>${barHTML(r)}</td><td><b>${r.pC}%</b></td><td>${r.pNC>=40?'<span class="pill NC">تعثر مرتفع</span>':r.pNC>=20?'<span class="pill EC">يحتاج دعماً</span>':'<span class="pill C">جيد</span>'}</td></tr>`;
+  }).join("");
+  return `
+  <div class="card no-print"><h2>تقرير القسم حسب الكفاية</h2>
+    <div class="filters">
+      <div><label>القسم</label><select onchange="ui.report.classId=this.value;render()">${classOpts(f.classId)}</select></div>
+      <div><label>المادة</label><select onchange="ui.report.subjectId=this.value;render()">${subjectOpts(f.subjectId)}</select></div>
+      <div><label>المرحلة</label><select onchange="ui.report.phaseId=this.value;render()">${phaseOpts(f.phaseId)}</select></div>
+      <div class="flex"><button class="btn ghost" onclick="App.exportReport()">📤 تصدير CSV</button>
+      <button class="btn" onclick="window.print()">🖨 طباعة / PDF</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>${cls?esc(cls.name)+" — "+LEVELS[cls.level]:""} · ${esc(subjectName(f.subjectId))} · ${esc(phaseName(f.phaseId))}</h2>
+    <p class="muted">الحصيلة: ${st.total} تقييماً — C: ${pct(st.C,st.total)}% · EC: ${pct(st.EC,st.total)}% · NC: ${pct(st.NC,st.total)}%. الكفايات مرتبة من الأكثر تعثراً.</p>
+    ${rows.length?'<div class="table-wrap"><table><tr><th>الترتيب</th><th>الكفاية</th><th>C</th><th>EC</th><th>NC</th><th>غير مقيَّم</th><th>التوزيع</th><th>% التحكم</th><th>الحالة</th></tr>'+trs+"</table></div>"
+      :'<div class="empty">لا كفايات في هذا التصنيف. أضف كفايات وقيّم المتعلمين أولاً.</div>'}
+  </div>`;
+}
+
+/* ============ الدعم التربوي ============ */
+function viewSupport(){
+  const th=S.settings.supportThreshold;
+  const per={};
+  Object.keys(S.assessments).forEach(function(k){
+    const a=S.assessments[k]; if(!a.value||a.value==="C") return;
+    if(!per[a.studentId]) per[a.studentId]={nc:0,ec:0,items:[],last:0};
+    if(a.value==="NC")per[a.studentId].nc++; else per[a.studentId].ec++;
+    per[a.studentId].items.push(a);
+    if(a.updatedAt>per[a.studentId].last) per[a.studentId].last=a.updatedAt;
+  });
+  const list=Object.keys(per).filter(id=>per[id].nc+per[id].ec>=th&&studentOf(id))
+    .sort((a,b)=>(per[b].nc*2+per[b].ec)-(per[a].nc*2+per[a].ec));
+  const cards=list.map(function(id){
+    const s=studentOf(id), c=classOf(s.classId), p=per[id];
+    const items=p.items.map(function(a){const cp=compOf(a.compId);
+      return '<span class="pill '+a.value+'">'+a.value+"</span> "+esc(cp?cp.title:"")+" <span class='muted'>("+esc(cp?subjectName(cp.subjectId):"")+" — "+esc(cp?phaseName(cp.phaseId):"")+")</span>";
+    }).join("<br>");
+    return `<div class="card"><div class="flex"><h2 style="margin:0">${esc(s.name)}</h2>
+      <span class="pill grey">${c?esc(c.name):"—"}</span><span class="pill NC">${p.nc} NC</span><span class="pill EC">${p.ec} EC</span>
+      <span class="muted">آخر تقييم: ${p.last?new Date(p.last).toLocaleDateString("ar-MA"):"—"}</span>
+      <span style="flex:1"></span><button class="btn small" onclick="ui.profileId='${s.id}';go('students')">الملف الفردي</button></div>
+      <div class="mt">${items}</div>
+      <h3>خطة الدعم</h3><textarea id="plan-${s.id}" placeholder="أنشطة الدعم، المجموعة، التتبع…">${esc(S.supportPlans[s.id]||"")}</textarea>
+      <button class="btn green small mt" onclick="App.savePlan('${s.id}')">حفظ الخطة</button></div>`;
+  }).join("");
+  return `
+  <div class="card"><h2>المتعلمون المحتاجون إلى دعم</h2>
+    <div class="filters"><div><label>العتبة: عدد كفايات NC+EC على الأقل</label>
+    <input type="number" min="1" value="${th}" style="width:90px" onchange="S.settings.supportThreshold=Math.max(1,+this.value||1);save(true);render()"></div></div>
+    <p class="muted mt">يُحدَّد المتعلمون تلقائياً من نتائج شبكة التقييم. العدد الحالي: <b>${list.length}</b>.</p>
+  </div>
+  ${cards||'<div class="card"><div class="empty">لا متعلمين فوق العتبة حالياً 🎉 (أو لم تُدخل تقييمات بعد).</div></div>'}`;
+}
+
+/* ============ الإعدادات ============ */
+function viewSettings(){
+  const phaseRows=S.phases.map(function(p,i){
+    return `<tr><td>المرحلة ${i+1}</td>
+    <td><input value="${esc(p.name)}" style="width:220px" onchange="App.renamePhase('${p.id}',this.value)"></td>
+    <td><button class="btn small ${p.open?"green":"ghost"}" onclick="App.togglePhase('${p.id}')">${p.open?"مفتوحة ✓":"مغلقة 🔒"}</button></td></tr>`;
+  }).join("");
+  const subjectRows=S.subjects.map(function(s){
+    return `<tr style="${s.archived?"opacity:.55":""}"><td><b>${esc(s.name)}</b></td>
+    <td>${s.archived?'<span class="pill grey">مؤرشفة</span>':'<span class="pill C">نشطة</span>'}</td>
+    <td class="flex"><button class="btn small ghost" onclick="App.renameSubject('${s.id}')">إعادة تسمية</button>
+    <button class="btn small ${s.archived?"ghost":"danger"}" onclick="App.archiveSubject('${s.id}')">${s.archived?"إلغاء الأرشفة":"أرشفة"}</button></td></tr>`;
+  }).join("");
+  return `
+  <div class="card"><h2>💾 النسخ الاحتياطي ونقل البيانات</h2>
+    <p class="muted">بياناتك محفوظة في هذا الجهاز فقط. صدّر نسخة JSON بانتظام، واستوردها في الهاتف أو الحاسوب الآخر لنقل كل شيء (الأقسام، المتعلمون، الكفايات، التقييمات، الرائز، خطط الدعم).</p>
+    <div class="flex">
+      <button class="btn green" onclick="App.exportBackup()">📤 تصدير نسخة احتياطية JSON</button>
+      <label class="btn ghost" style="margin:0">📥 استيراد نسخة JSON<input type="file" accept=".json,application/json" style="display:none" onchange="App.importBackup(this)"></label>
+    </div>
+    <p class="muted mt">تنبيه: الاستيراد يستبدل البيانات الحالية كاملة. صدّر نسخة قبل الاستيراد إن أردت الاحتفاظ بها.</p>
+  </div>
+  <div class="grid two">
+    <div class="card"><h2>المراحل الست</h2><div class="table-wrap"><table><tr><th></th><th>التسمية</th><th>الحالة</th></tr>${phaseRows}</table></div></div>
+    <div class="card"><h2>المواد الدراسية</h2>
+      <div class="form-row mb"><div><label>مادة جديدة</label><input id="sub-name" placeholder="مثال: التربية الإسلامية"></div>
+      <button class="btn green" onclick="App.addSubject()">إضافة</button></div>
+      <div class="table-wrap"><table><tr><th>المادة</th><th>الحالة</th><th></th></tr>${subjectRows}</table></div>
+    </div>
+  </div>
+  <div class="card"><h2>بيانات تجريبية ومنطقة الخطر</h2>
+    <div class="flex">
+      <button class="btn ghost" onclick="App.loadSample()">تحميل بيانات تجريبية (للاكتشاف فقط)</button>
+      <button class="btn ghost" onclick="App.clearSample()">مسح البيانات التجريبية</button>
+      <button class="btn danger" onclick="App.wipe()">🗑 مسح كل البيانات</button>
+    </div>
+    <p class="muted mt">البيانات التجريبية منفصلة وموسومة، ويمكن مسحها دون لمس بياناتك الحقيقية.</p>
+  </div>
+  <div class="card"><h2>حول التطبيق</h2>
+    <p><b>TATABBO3 | تتبع</b> — منصة ذكية لتتبع الكفايات والتعلمات بالمؤسسات التعليمية، وفق مقاربة مدارس الريادة.<br>
+    إعداد: الأستاذ علي جعفري. يعمل دون إنترنت بعد التثبيت، والبيانات لا تغادر جهازك.</p>
+  </div>`;
+}
+
+/* ============ الأفعال ============ */
+const App={
+  /* teachers & classes */
+  saveTeacher(){ const n=document.getElementById("te-name").value.trim(); if(!n)return alert("أدخل اسم الأستاذ.");
+    if(ui.editTeacher){ S.teachers.find(t=>t.id===ui.editTeacher).name=n; ui.editTeacher=""; }
+    else S.teachers.push({id:uid("tea"),name:n});
+    save(true); render(); },
+  delTeacher(id){ if(!confirm("حذف هذا الأستاذ؟ ستبقى أقسامه دون أستاذ مسؤول."))return;
+    S.teachers=S.teachers.filter(t=>t.id!==id);
+    S.classes.forEach(c=>{if(c.teacherId===id)c.teacherId="";}); save(true); render(); },
+  saveClass(){ const n=document.getElementById("cl-name").value.trim(); if(!n)return alert("أدخل اسم القسم.");
+    const level=+document.getElementById("cl-level").value, teacherId=document.getElementById("cl-teacher").value;
+    if(ui.editClass){ Object.assign(S.classes.find(c=>c.id===ui.editClass),{name:n,level:level,teacherId:teacherId}); ui.editClass=""; }
+    else S.classes.push({id:uid("cls"),name:n,level:level,teacherId:teacherId});
+    save(true); render(); },
+  delClass(id){ const n=studentsInClass(id).length;
+    if(n) return alert("لا يمكن حذف قسم فيه "+n+" متعلماً. انقل المتعلمين أولاً.");
+    if(!confirm("حذف هذا القسم؟"))return;
+    S.classes=S.classes.filter(c=>c.id!==id); save(true); render(); },
+  /* students */
+  saveStudent(){ const n=document.getElementById("st-name").value.trim(); if(!n)return alert("أدخل اسم المتعلم.");
+    const classId=document.getElementById("st-class").value; if(!classId)return alert("أنشئ قسماً أولاً.");
+    const data={name:n,classId:classId,gender:document.getElementById("st-gender").value,regDate:document.getElementById("st-date").value};
+    if(ui.editStudent){ Object.assign(S.students.find(s=>s.id===ui.editStudent),data); ui.editStudent=""; }
+    else S.students.push(Object.assign({id:uid("stu")},data));
+    save(true); render(); },
+  delStudent(id){ const s=studentOf(id);
+    if(!confirm("حذف المتعلم «"+(s?s.name:"")+"» وكل تقييماته ونتائج رائزه؟"))return;
+    S.students=S.students.filter(x=>x.id!==id);
+    Object.keys(S.assessments).forEach(k=>{if(S.assessments[k].studentId===id)delete S.assessments[k];});
+    S.diagnostics=S.diagnostics.filter(d=>d.studentId!==id); delete S.supportPlans[id];
+    save(true); render(); },
+  transfer(id,classId){ const s=studentOf(id); if(!s)return; s.classId=classId; save(true); render();
+    toast("نُقل "+s.name+" — سجل تقييماته محفوظ ✓"); },
+  importStudents(input){ const file=input.files[0]; if(!file)return;
+    file.text().then(function(text){
+      const lines=text.replace(/^\ufeff/,"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+      let added=0,skipped=0;
+      lines.forEach(function(line,i){
+        const parts=line.split(/[;,]/).map(p=>p.trim());
+        const name=parts[0], className=parts[1]||"";
+        if(i===0 && /الاسم|name/i.test(name)) return;
+        const cls=S.classes.find(c=>c.name===className) || (S.classes.length===1?S.classes[0]:null);
+        if(!name||!cls){ skipped++; return; }
+        S.students.push({id:uid("stu"),name:name,classId:cls.id,gender:"",regDate:""}); added++;
+      });
+      save(); render();
+      alert("تم استيراد "+added+" متعلماً"+(skipped?"، وتخطّي "+skipped+" سطراً (قسم غير معروف أو سطر فارغ). تأكد أن اسم القسم مطابق تماماً.":"."));
+    }); input.value=""; },
+  exportStudents(){
+    const rows=[["الرقم التعريفي","الاسم الكامل","القسم","المستوى","الجنس","تاريخ التسجيل"]];
+    S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).forEach(function(s){
+      const c=classOf(s.classId);
+      rows.push([s.id,s.name,c?c.name:"",c?LEVELS[c.level]:"",s.gender||"",s.regDate||""]);
+    });
+    download("tatabbo3-students.csv",toCSV(rows),"text/csv;charset=utf-8"); },
+  /* competencies */
+  addComp(){ const t=document.getElementById("cp-title").value.trim(); if(!t)return alert("أدخل عنوان الكفاية.");
+    S.competencies.push({id:uid("cmp"),level:ui.comp.level,subjectId:ui.comp.subjectId,phaseId:ui.comp.phaseId,
+      title:t,domain:document.getElementById("cp-domain").value.trim(),desc:document.getElementById("cp-desc").value.trim(),
+      order:S.competencies.length,archived:false});
+    save(true); render(); },
+  addBulkComps(){ const lines=document.getElementById("cp-bulk").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    if(!lines.length)return alert("الصق كفاية في كل سطر أولاً.");
+    lines.forEach(function(t){ S.competencies.push({id:uid("cmp"),level:ui.comp.level,subjectId:ui.comp.subjectId,
+      phaseId:ui.comp.phaseId,title:t,domain:"",desc:"",order:S.competencies.length,archived:false}); });
+    save(); render(); toast("أُضيفت "+lines.length+" كفاية ✓"); },
+  editComp(id){ const c=compOf(id); const t=prompt("عنوان الكفاية:",c.title); if(t==null)return;
+    if(t.trim())c.title=t.trim();
+    const d=prompt("المجال/المحور (اختياري):",c.domain||""); if(d!=null)c.domain=d.trim();
+    save(true); render(); },
+  archiveComp(id){ const c=compOf(id); c.archived=!c.archived; save(true); render(); },
+  copyComp(id){ const c=compOf(id);
+    const ph=prompt("نسخ «"+c.title+"» إلى مرحلة رقم (1-6):",String(S.phases.findIndex(p=>p.id===c.phaseId)+1));
+    if(ph==null)return; const pi=Math.min(6,Math.max(1,parseInt(ph)||1))-1;
+    const lv=prompt("إلى مستوى رقم (1-6) — اتركه كما هو لنفس المستوى:",String(c.level+1));
+    if(lv==null)return; const li=Math.min(6,Math.max(1,parseInt(lv)||c.level+1))-1;
+    S.competencies.push({id:uid("cmp"),level:li,subjectId:c.subjectId,phaseId:S.phases[pi].id,
+      title:c.title,domain:c.domain,desc:c.desc,order:S.competencies.length,archived:false});
+    save(); toast("نُسخت الكفاية إلى "+LEVELS[li]+" — "+S.phases[pi].name+" ✓"); render(); },
+  /* assessment */
+  cycle(sid,cid){ const k=assessKey(sid,cid); const cur=S.assessments[k]?S.assessments[k].value:"";
+    const next=cur===""?"C":cur==="C"?"EC":cur==="EC"?"NC":"";
+    if(!S.assessments[k]) S.assessments[k]={studentId:sid,compId:cid,value:"",note:"",updatedAt:0};
+    S.assessments[k].value=next; S.assessments[k].updatedAt=Date.now();
+    if(!next&&!S.assessments[k].note) delete S.assessments[k];
+    save(); render(); },
+  fillColumn(cid){ const v=document.getElementById("fill-"+cid).value;
+    const cls=classOf(ui.assess.classId); if(!cls)return;
+    if(!confirm(v?("تعميم "+v+" على كل متعلمي القسم في هذه الكفاية؟"):"مسح تقييم كل المتعلمين في هذه الكفاية؟"))return;
+    studentsInClass(cls.id).forEach(function(s){ const k=assessKey(s.id,cid);
+      if(!S.assessments[k]) S.assessments[k]={studentId:s.id,compId:cid,value:"",note:"",updatedAt:0};
+      S.assessments[k].value=v; S.assessments[k].updatedAt=Date.now();
+      if(!v&&!S.assessments[k].note) delete S.assessments[k]; });
+    save(true); render(); },
+  note(sid,cid){ const k=assessKey(sid,cid);
+    const cur=S.assessments[k]?S.assessments[k].note:"";
+    const n=prompt("ملاحظة فردية — "+(studentOf(sid)?studentOf(sid).name:"")+" / "+(compOf(cid)?compOf(cid).title:""),cur||"");
+    if(n==null)return;
+    if(!S.assessments[k]) S.assessments[k]={studentId:sid,compId:cid,value:"",note:"",updatedAt:0};
+    S.assessments[k].note=n.trim(); S.assessments[k].updatedAt=Date.now();
+    if(!S.assessments[k].value&&!S.assessments[k].note) delete S.assessments[k];
+    save(true); render(); },
+  /* diagnostic */
+  setDiag(sid,field,val){ let d=diagOf(sid,ui.diag.subjectId);
+    if(!d){ d={id:uid("dia"),studentId:sid,subjectId:ui.diag.subjectId,pre:null,post:null,scale:S.settings.diagScale,note:""};
+      S.diagnostics.push(d); }
+    d.scale=S.settings.diagScale;
+    if(field==="note") d.note=val;
+    else d[field]=(val===""?null:Math.min(d.scale,Math.max(0,parseFloat(val)||0)));
+    save(true); render(); },
+  /* reports & support */
+  exportReport(){ const cls=classOf(ui.report.classId);
+    const rows=[["الكفاية","المادة","المرحلة","القسم","C","EC","NC","غير مقيَّم","% التحكم","% غير متحكم"]];
+    reportRows().forEach(function(r){ rows.push([r.comp.title,subjectName(r.comp.subjectId),phaseName(r.comp.phaseId),
+      cls?cls.name:"",r.C,r.EC,r.NC,r.unassessed,r.pC+"%",r.pNC+"%"]); });
+    download("tatabbo3-report.csv",toCSV(rows),"text/csv;charset=utf-8"); },
+  savePlan(sid){ const el=document.getElementById("plan-"+sid); if(!el)return;
+    S.supportPlans[sid]=el.value; save(true); },
+  /* settings */
+  renamePhase(id,name){ const p=S.phases.find(x=>x.id===id); if(name.trim())p.name=name.trim(); save(true); render(); },
+  togglePhase(id){ const p=S.phases.find(x=>x.id===id); p.open=!p.open; save(true); render(); },
+  addSubject(){ const n=document.getElementById("sub-name").value.trim(); if(!n)return alert("أدخل اسم المادة.");
+    S.subjects.push({id:uid("sub"),name:n,archived:false}); save(true); render(); },
+  renameSubject(id){ const s=S.subjects.find(x=>x.id===id); const n=prompt("اسم المادة:",s.name);
+    if(n&&n.trim()){s.name=n.trim();save(true);render();} },
+  archiveSubject(id){ const s=S.subjects.find(x=>x.id===id); s.archived=!s.archived; save(true); render(); },
+  exportBackup(){ download("tatabbo3-backup-"+new Date().toISOString().slice(0,10)+".json",
+    JSON.stringify(S,null,2),"application/json"); toast("صُدّرت النسخة الاحتياطية ✓"); },
+  importBackup(input){ const file=input.files[0]; if(!file)return;
+    file.text().then(function(text){
+      try{ const data=JSON.parse(text);
+        if(!data||data.version!==1||!Array.isArray(data.students)) throw new Error("bad");
+        if(!confirm("استيراد هذه النسخة سيستبدل كل البيانات الحالية. متابعة؟"))return;
+        S=data; save(); ui.profileId=""; go("dashboard"); toast("استُوردت البيانات بنجاح ✓");
+      }catch(e){ alert("ملف غير صالح: تأكد أنه نسخة احتياطية JSON من TATABBO3."); }
+    }); input.value=""; },
+  loadSample(){
+    if(S.teachers.some(t=>t.id.indexOf("sample-")===0)) return alert("البيانات التجريبية محمّلة أصلاً.");
+    const tea={id:"sample-tea",name:"أستاذ تجريبي"}; S.teachers.push(tea);
+    const cls={id:"sample-cls",name:"الرابع تجريبي",level:3,teacherId:tea.id}; S.classes.push(cls);
+    const math=S.subjects.find(s=>s.name==="الرياضيات")||S.subjects[0];
+    const comps=["يجمع عددين من رقمين مع الاحتفاظ","يطرح عددين من رقمين بالاستلاف","يضرب عدداً في رقم واحد"]
+      .map(function(t,i){const c={id:"sample-cmp-"+i,level:3,subjectId:math.id,phaseId:S.phases[1].id,title:t,domain:"الأعداد والحساب",desc:"",order:900+i,archived:false};S.competencies.push(c);return c;});
+    const vals=[["C","C","EC"],["EC","NC","NC"],["C","EC","C"]];
+    ["متعلم تجريبي 1","متعلمة تجريبية 2","متعلم تجريبي 3"].forEach(function(n,i){
+      const st={id:"sample-stu-"+i,name:n,classId:cls.id,gender:"",regDate:""}; S.students.push(st);
+      comps.forEach(function(c,j){ S.assessments[assessKey(st.id,c.id)]={studentId:st.id,compId:c.id,value:vals[i][j],note:"",updatedAt:Date.now()}; });
+      S.diagnostics.push({id:"sample-dia-"+i,studentId:st.id,subjectId:math.id,pre:8+i*2,post:12+i*2,scale:S.settings.diagScale,note:""});
+    });
+    save(); go("dashboard"); toast("حُمّلت بيانات تجريبية — امسحها من الإعدادات متى شئت"); },
+  clearSample(){
+    const isSample=id=>String(id).indexOf("sample-")===0;
+    S.teachers=S.teachers.filter(t=>!isSample(t.id));
+    S.classes=S.classes.filter(c=>!isSample(c.id));
+    S.students=S.students.filter(s=>!isSample(s.id));
+    S.competencies=S.competencies.filter(c=>!isSample(c.id));
+    S.diagnostics=S.diagnostics.filter(d=>!isSample(d.id)&&!isSample(d.studentId));
+    Object.keys(S.assessments).forEach(k=>{const a=S.assessments[k];
+      if(isSample(a.studentId)||isSample(a.compId))delete S.assessments[k];});
+    save(true); render(); },
+  wipe(){ if(!confirm("مسح كل البيانات نهائياً من هذا الجهاز؟"))return;
+    if(!confirm("تأكيد أخير: لا يمكن التراجع. هل صدّرت نسخة احتياطية؟"))return;
+    S=freshState(); save(); ui.profileId=""; go("dashboard"); toast("مُسحت كل البيانات"); },
+  /* install */
+  install(){ if(deferredInstall){ deferredInstall.prompt();
+    deferredInstall.userChoice.then(function(){deferredInstall=null;
+      document.getElementById("install-btn").style.display="none";}); } }
+};
+
+/* ============ العرض الرئيسي ============ */
+function render(){
+  renderNav();
+  const v=document.getElementById("view");
+  v.innerHTML = ui.section==="dashboard"?viewDashboard()
+    : ui.section==="classes"?viewClasses()
+    : ui.section==="students"?viewStudents()
+    : ui.section==="competencies"?viewCompetencies()
+    : ui.section==="assess"?viewAssess()
+    : ui.section==="diagnostic"?viewDiagnostic()
+    : ui.section==="reports"?viewReports()
+    : ui.section==="support"?viewSupport()
+    : viewSettings();
+}
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault(); deferredInstall=e;
+  document.getElementById("install-btn").style.display="";
+});
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+render();
+</script>
+</body>
+</html>
